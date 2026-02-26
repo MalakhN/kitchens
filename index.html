@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кухонные гарнитуры</title>
+  <link href="https://fonts.cdnfonts.com/css/sf-ui-display" rel="stylesheet">
+
+  <!-- Swiper CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      overflow-x: hidden;
+      margin-right: calc(-1 * (100vw - 100%));
+    }
+
+    body {
+      font-family: 'SF UI Display', sans-serif;
+      background-color: #f5f5f5;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    :root {
+      --primary-color: #242424;
+      --accent-color: #FF5C00;
+      --decorative-color: #E6E6E6;
+      --text-color: #242424;
+      --text-secondary: #898989;
+      --text-checked: #ffffff;
+      --bg-inactive: #f1f1f1;
+      --bg-inactive-dark: #dfdfdf;
+      --bg-white: #ffffff;
+      --transparent-bg-light: rgba(241, 241, 241, 0.8);
+      --transparent-bg-dark: rgba(36, 36, 36, 0.5);
+      --transition-speed: 0.5s;
+    }
+
+    /* Сетка карточек */
+    .product-grid {
+      max-width: 1036px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .product-card {
+      background-color: var(--bg-inactive);
+      border-radius: 8px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      transition: all var(--transition-speed);
+      cursor: pointer;
+    }
+
+    .product-card:hover {
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+      background-color: var(--bg-white);
+    }
+
+    /* Слайдер */
+    .product-card__slider-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 66.67%; /* 3:2 */
+      overflow: hidden;
+    }
+
+    .product-card__slider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .product-card__slide {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .product-card__image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-card__slide-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 20%;
+      max-height: 80px;
+      background: var(--transparent-bg-dark);
+      backdrop-filter: blur(2px);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+      opacity: 0;
+      transform: translateY(100%);
+      transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .product-card__slide-description {
+      font-size: 0.85rem;
+      line-height: 1.3;
+      font-weight: 300;
+      display: -webkit-box;
+      line-clamp: 2;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-card__zoom {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      background: var(--transparent-bg-light);
+      color: var(--text-color);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      border: none;
+      padding: 0;
+      transition: all var(--transition-speed);
+    }
+
+    .product-card__zoom:hover {
+      background: var(--transparent-bg-dark);
+      color: var(--text-checked);
+    }
+
+    .product-card__zoom svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .swiper-button-next, .swiper-button-prev {
+      color: var(--text-color);
+      background: var(--transparent-bg-light);
+      width: 43px;
+      height: 43px;
+      border-radius: 50%;
+      transition: all var(--transition-speed);
+    }
+
+    .swiper-button-next:hover, .swiper-button-prev:hover {
+      color: #ffffff;
+      background: var(--transparent-bg-dark);
+    }
+
+    .swiper-button-next::after, .swiper-button-prev::after {
+      font-size: 0.875rem;
+      font-weight: bold;
+    }
+
+    .product-card__pagination {
+      display: flex !important;
+      justify-content: left;
+      align-items: center;
+      gap: 5px;
+      padding: 9px 20px;
+      position: relative !important;
+      bottom: auto !important;
+      left: auto !important;
+      width: 100% !important;
+      transform: none !important;
+      z-index: 15;
+    }
+
+    .swiper-pagination-bullet {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      margin: 0 !important;
+      background: var(--decorative-color);
+      border-radius: 2px;
+      opacity: 1;
+      transition: all var(--transition-speed);
+    }
+
+    .swiper-pagination-bullet::after {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 0;
+      right: 0;
+      bottom: -5px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .swiper-pagination-bullet-active {
+      background: var(--accent-color) !important;
+    }
+
+    .product-card__body {
+      padding: 11px 20px 14px;
+    }
+
+    .product-card__secondary-text {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .product-card__sku {
+      margin-bottom: 3px;
+    }
+
+    .product-card__title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-color);
+      margin-bottom: 20px;
+      line-height: 1.4;
+      display: -webkit-box;
+      line-clamp: 2;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-word;
+    }
+
+    .product-card__materials-title {
+      margin-bottom: 10px;
+    }
+
+    .product-card__materials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 20px;
+    }
+
+    .product-card__material-option {
+      position: relative;
+      flex: 0 1 auto;
+    }
+
+    .product-card__material-input {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+    }
+
+    .product-card__material-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 18px;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-color);
+      background-color: var(--bg-inactive);
+      cursor: pointer;
+      transition: all var(--transition-speed);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .product-card__material-label:hover {
+      background-color: var(--bg-inactive-dark);
+    }
+
+    .product-card__material-check {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: transparent;
+      transform: scale(0);
+      transition: all var(--transition-speed);
+    }
+
+    .product-card__material-check svg {
+      width: 8px;
+      height: 8px;
+      fill: var(--text-color);
+    }
+
+    .product-card__material-input:checked + .product-card__material-label {
+      background-color: var(--text-color);
+      color: var(--text-checked);
+    }
+
+    .product-card__material-input:checked + .product-card__material-label .product-card__material-check {
+      display: flex;
+      transform: scale(1);
+      background-color: var(--bg-inactive);
+    }
+
+    .product-card__price-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .product-card__price-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .product-card__price {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .text-accent {
+      font-weight: 600;
+      color: var(--text-color);
+    }
+
+    .product-card__btn-order {
+      width: 100%;
+      background-color: var(--accent-color);
+      color: #ffffff;
+      border: none;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-speed);
+      white-space: nowrap;
+    }
+
+    .product-card__btn-order:hover {
+      background-color: var(--text-color);
+    }
+
+    .product-card__footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      border-top: 1px solid var(--decorative-color);
+      padding-top: 16px;
+    }
+
+    .product-card__like {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-inactive);
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.75rem;
+      line-height: 150%;
+      transition: all var(--transition-speed);
+      padding: 8px 12px;
+    }
+
+    .product-card__like svg {
+      color: var(--text-secondary);
+      transition: all var(--transition-speed);
+    }
+
+    .product-card__like--active {
+      color: var(--accent-color);
+    }
+
+    .product-card__like--active svg {
+      color: var(--accent-color);
+    }
+
+    .product-card__link-calc {
+      text-decoration: none;
+      border-bottom: 1px dashed transparent;
+      transition: all var(--transition-speed);
+      font-size: 0.75rem;
+    }
+
+    .product-card__link-calc:hover {
+      border-bottom-color: var(--primary-color);
+    }
+
+    .product-card__modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all var(--transition-speed);
+    }
+
+    .product-card__modal--open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .product-card__modal-img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 4px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .product-card__modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    /* Десктоп стили */
+    @media (min-width: 769px) {
+      .product-card:hover .product-card__slide-overlay {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .product-card__price-wrapper {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .product-card__btn-order {
+        width: 50%;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .product-card:hover .product-card__btn-order {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    /* Мобильные стили */
+    @media (max-width: 768px) {
+      .product-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .product-card {
+        max-width: 100%;
+        background-color: var(--bg-white);
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .swiper-button-next, .swiper-button-prev {
+        display: none !important;
+      }
+
+      .product-card__materials {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 5px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .product-card__materials::-webkit-scrollbar {
+        display: none;
+      }
+
+      .product-card__material-label {
+        font-size: 0.7rem;
+        padding: 5px 8px;
+      }
+
+      .product-card__footer {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .product-card__title {
+        font-size: 1rem;
+      }
+
+      .product-card__slide-overlay {
+        display: none;
+      }
+
+      .product-card__price {
+        font-size: 1.1rem;
+      }
+
+      .product-card__btn-order {
+        padding: 14px;
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .product-card__material-label {
+        font-size: 0.65rem;
+        padding: 4px 6px;
+        gap: 4px;
+      }
+
+      .product-card__material-check {
+        width: 12px;
+        height: 12px;
+      }
+
+      .product-card__material-check svg {
+        width: 6px;
+        height: 6px;
+      }
+
+      .product-card__like {
+        padding: 6px 8px;
+        font-size:  0.6875;
+      }
+
+      .product-card__link-calc {
+        font-size: 0.7rem;
+      }
+
+      .product-card__title {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Контейнер для карточек -->
+  <div class="product-grid" id="productGrid"></div>
+
+  <!-- Swiper JS -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <!-- Шаблон карточки (скрыт) -->
+  <template id="productCardTemplate">
+    <article class="product-card">
+      <div class="product-card__header">
+        <div class="product-card__slider-wrapper">
+          <div class="swiper product-card__slider">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide product-card__slide">
+                <picture>
+                  <source media="(min-width: 1200px)" srcset="./img.png">
+                  <source media="(min-width: 769px)" srcset="./img.png">
+                  <source media="(max-width: 768px)" srcset="./img.png">
+                  <img src="./img.png" alt="Кухня Современная" class="product-card__image" loading="lazy">
+                </picture>
+                <div class="product-card__slide-overlay">
+                  <p class="product-card__slide-description">Описание товара</p>
+                </div>
+              </div>
+              <div class="swiper-slide product-card__slide">
+                <picture>
+                  <source media="(min-width: 1200px)" srcset="./img.png">
+                  <source media="(min-width: 769px)" srcset="./img.png">
+                  <source media="(max-width: 768px)" srcset="./img.png">
+                  <img src="./img.png" alt="Кухня Современная" class="product-card__image" loading="lazy">
+                </picture>
+                <div class="product-card__slide-overlay">
+                  <p class="product-card__slide-description">Описание товара</p>
+                </div>
+              </div>
+              <div class="swiper-slide product-card__slide">
+                <picture>
+                  <source media="(min-width: 1200px)" srcset="./img.png">
+                  <source media="(min-width: 769px)" srcset="./img.png">
+                  <source media="(max-width: 768px)" srcset="./img.png">
+                  <img src="./img.png" alt="Кухня Современная" class="product-card__image" loading="lazy">
+                </picture>
+                <div class="product-card__slide-overlay">
+                  <p class="product-card__slide-description">Описание товара</p>
+                </div>
+              </div>
+            </div>
+            <div class="swiper-button-prev"></div>
+            <div class="swiper-button-next"></div>
+          </div>
+          <button class="product-card__zoom" aria-label="Увеличить изображение">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M16.2 8.1C16.2 8.33869 16.2948 8.56761 16.4636 8.7364C16.6324 8.90518 16.8613 9 17.1 9C17.3387 9 17.5676 8.90518 17.7364 8.7364C17.9052 8.56761 18 8.33869 18 8.1V0.9C18 0.661305 17.9052 0.432387 17.7364 0.263604C17.5676 0.0948211 17.3387 0 17.1 0H9.9C9.66131 0 9.43239 0.0948211 9.2636 0.263604C9.09482 0.432387 9 0.661305 9 0.9C9 1.13869 9.09482 1.36761 9.2636 1.5364C9.43239 1.70518 9.66131 1.8 9.9 1.8H16.2V8.1ZM1.8 9.9C1.8 9.6613 1.70518 9.43239 1.5364 9.2636C1.36761 9.09482 1.13869 9 0.9 9C0.661306 9 0.432386 9.09482 0.263603 9.2636C0.09482 9.43239 0 9.6613 0 9.9V17.1C0 17.3387 0.09482 17.5676 0.263603 17.7364C0.432386 17.9052 0.661306 18 0.9 18H8.1C8.3387 18 8.56761 17.9052 8.7364 17.7364C8.90518 17.5676 9 17.3387 9 17.1C9 16.8613 8.90518 16.6324 8.7364 16.4636C8.56761 16.2948 8.3387 16.2 8.1 16.2H1.8V9.9Z" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+        <div class="product-card__pagination swiper-pagination"></div>
+      </div>
+
+      <div class="product-card__body">
+        <span class="product-card__sku product-card__secondary-text">Артикул - 4607</span>
+        <h2 class="product-card__title">Угловая бежевая кухня на заказ с матовыми фасадами в современном стиле «Нарцисс»</h2>
+        <span class="product-card__materials-title product-card__secondary-text">Варианты материалов</span>
+
+        <div class="product-card__materials">
+          <div class="product-card__material-option">
+            <input type="radio" class="product-card__material-input" value="pvh" data-price="515700" data-meter="30000" checked>
+            <label class="product-card__material-label">
+              <span class="product-card__material-check">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+              </span>
+              ПВХ
+            </label>
+          </div>
+          <div class="product-card__material-option">
+            <input type="radio" class="product-card__material-input" value="emal" data-price="589900" data-meter="35000">
+            <label class="product-card__material-label">
+              <span class="product-card__material-check">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+              </span>
+              Эмаль
+            </label>
+          </div>
+          <div class="product-card__material-option">
+            <input type="radio" class="product-card__material-input" value="plastic" data-price="465300" data-meter="27000">
+            <label class="product-card__material-label">
+              <span class="product-card__material-check">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+              </span>
+              Пластик
+            </label>
+          </div>
+          <div class="product-card__material-option">
+            <input type="radio" class="product-card__material-input" value="massive" data-price="789500" data-meter="45000">
+            <label class="product-card__material-label">
+              <span class="product-card__material-check">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+              </span>
+              Массив
+            </label>
+          </div>
+        </div>
+
+        <div class="product-card__price-wrapper">
+          <div class="product-card__price-titles">
+            <p class="product-card__price-title product-card__secondary-text">Цена от</p>
+            <span class="product-card__price">515 700 ₽</span>
+            <p class="product-card__price-subtitle product-card__secondary-text">Погонный метр от - <span class="text-accent">30 000 ₽</span></p>
+          </div>
+          <button class="product-card__btn-order">Заказать</button>
+        </div>
+
+        <div class="product-card__footer">
+          <button class="product-card__like" aria-label="Добавить в избранное">
+            <svg width="17" height="15" viewBox="0 0 17 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15.1911 1.4366C14.3369 0.510211 13.1649 0 11.8907 0C10.9383 0 10.066 0.301125 9.29811 0.894931C8.91064 1.19464 8.55954 1.56138 8.25 1.98935C7.94056 1.56147 7.58936 1.19464 7.20177 0.894931C6.43397 0.301125 5.56172 0 4.60927 0C3.33506 0 2.16295 0.510211 1.30882 1.4366C0.4649 2.35215 0 3.60296 0 4.95873C0 6.35414 0.52004 7.63154 1.6365 8.97874C2.63526 10.1839 4.07073 11.4072 5.73304 12.8238C6.30068 13.3076 6.94408 13.8559 7.61214 14.44C7.78866 14.5946 8.01535 14.6798 8.25 14.6797C8.48477 14.6797 8.71136 14.5946 8.8876 14.4403C9.55566 13.856 10.1994 13.3074 10.7673 12.8234C12.4294 11.407 13.8648 10.1839 14.8636 8.97861C15.9801 7.63157 16.5 6.35418 16.5 4.9586C16.5 3.60296 16.0351 2.35215 15.1911 1.4366Z" fill="currentColor"/>
+            </svg>
+            <span class="product-card__like-count">142</span>
+          </button>
+          <a href="/calc" class="product-card__link-calc product-card__secondary-text" target="_blank">Рассчитать стоимость&nbsp;&nbsp;&gt;</a>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('productGrid');
+      const template = document.getElementById('productCardTemplate');
+
+      // Создаем 6 карточек
+      for (let i = 0; i < 6; i++) {
+        const card = template.content.cloneNode(true);
+
+        // Уникальные ID и name для радио-кнопок
+        const materialInputs = card.querySelectorAll('.product-card__material-input');
+        materialInputs.forEach((input, index) => {
+          // Устанавливаем уникальный name для каждой карточки
+          input.name = `material_${i}`;
+
+          // Устанавливаем уникальный ID для связи с label
+          const uniqueId = `card${i}-mat${index + 1}`;
+          input.id = uniqueId;
+
+          // Обновляем for у label
+          const label = input.nextElementSibling;
+          if (label && label.classList.contains('product-card__material-label')) {
+            label.setAttribute('for', uniqueId);
+          }
+
+          // Для первого инпута оставляем checked, для остальных убираем
+          if (index === 0) {
+            input.checked = true;
+          } else {
+            input.checked = false;
+          }
+        });
+
+        // Уникальный ID для карточки
+        const article = card.querySelector('.product-card');
+        article.id = `productCard${i + 1}`;
+
+        // Создаем модальное окно для каждой карточки
+        const modal = document.createElement('div');
+        modal.className = 'product-card__modal';
+        modal.id = `zoomModal${i + 1}`;
+        modal.innerHTML = `
+          <button class="product-card__modal-close">&times;</button>
+          <img src="" alt="Zoomed Image" class="product-card__modal-img" id="modalImage${i + 1}">
+        `;
+
+        grid.appendChild(card);
+        document.body.appendChild(modal);
+      }
+
+      // Инициализация всех Swiper слайдеров
+      const swipers = [];
+      document.querySelectorAll('.product-card__slider').forEach((slider, index) => {
+        const isMobile = window.innerWidth <= 768;
+
+        const swiper = new Swiper(slider, {
+          loop: true,
+          pagination: {
+            el: slider.closest('.product-card__header').querySelector('.product-card__pagination'),
+            clickable: true,
+          },
+          navigation: {
+            nextEl: slider.querySelector('.swiper-button-next'),
+            prevEl: slider.querySelector('.swiper-button-prev'),
+          },
+          autoplay: isMobile ? {
+            delay: 3000,
+            disableOnInteraction: false,
+          } : false,
+          speed: 800,
+        });
+
+        swipers.push(swiper);
+      });
+
+      // Обработчики для всех карточек
+      document.querySelectorAll('.product-card').forEach((card, cardIndex) => {
+        const priceElement = card.querySelector('.product-card__price');
+        const meterPriceElement = card.querySelector('.product-card__price-subtitle .text-accent');
+        const materialInputs = card.querySelectorAll('.product-card__material-input');
+        const likeBtn = card.querySelector('.product-card__like');
+        const likeCountSpan = card.querySelector('.product-card__like-count');
+        const zoomBtn = card.querySelector('.product-card__zoom');
+        const modal = document.getElementById(`zoomModal${cardIndex + 1}`);
+        const modalImg = document.getElementById(`modalImage${cardIndex + 1}`);
+        const modalClose = modal.querySelector('.product-card__modal-close');
+        const swiper = swipers[cardIndex];
+
+        let isLiked = false;
+        let likeCount = 142;
+
+        // Форматирование цены
+        const formatPrice = (price) => new Intl.NumberFormat('ru-RU').format(price) + ' ₽';
+
+        // Обновление цен
+        const updatePrices = (selectedMaterial) => {
+          const totalPrice = selectedMaterial.dataset.price;
+          const meterPrice = selectedMaterial.dataset.meter;
+
+          if (totalPrice && meterPrice) {
+            priceElement.textContent = formatPrice(totalPrice);
+            meterPriceElement.textContent = formatPrice(meterPrice);
+          }
+        };
+
+        // Обработчики материалов
+        materialInputs.forEach(input => {
+          input.addEventListener('change', (e) => {
+            e.stopPropagation();
+            if (e.target.checked) updatePrices(e.target);
+          });
+        });
+
+        // Обработчик лайка
+        likeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          isLiked = !isLiked;
+          likeBtn.classList.toggle('product-card__like--active', isLiked);
+          likeCount += isLiked ? 1 : -1;
+          likeCountSpan.textContent = likeCount;
+        });
+
+        // Модальное окно
+        const openModal = (src) => {
+          // Для увеличенного просмотра используем изображение высокого разрешения
+          const picture = card.querySelector('.swiper-slide-active picture');
+          const highResSource = picture?.querySelector('source[media="(min-width: 1200px)"]');
+
+          if (highResSource) {
+            modalImg.src = highResSource.srcset.split(' ')[0];
+          } else {
+            modalImg.src = src;
+          }
+
+          modal.classList.add('product-card__modal--open');
+          document.body.style.overflow = 'hidden';
+        };
+
+        const closeModal = () => {
+          modal.classList.remove('product-card__modal--open');
+          document.body.style.overflow = '';
+        };
+
+        zoomBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const activeSlide = card.querySelector('.swiper-slide-active .product-card__image');
+          if (activeSlide) openModal(activeSlide.src);
+        });
+
+        if (swiper) {
+          swiper.on('slideChange', () => {
+            if (modal.classList.contains('product-card__modal--open')) {
+              const activeSlide = card.querySelector('.swiper-slide-active .product-card__image');
+              if (activeSlide) {
+                const picture = card.querySelector('.swiper-slide-active picture');
+                const highResSource = picture?.querySelector('source[media="(min-width: 1200px)"]');
+
+                if (highResSource) {
+                  modalImg.src = highResSource.srcset.split(' ')[0];
+                } else {
+                  modalImg.src = activeSlide.src;
+                }
+              }
+            }
+          });
+        }
+
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => e.target === modal && closeModal());
+
+        // Навигация по карточке
+        const interactiveSelectors = 'button, a, input, .swiper, .product-card__zoom, .product-card__like, .product-card__link-calc, .product-card__material-label, .product-card__pagination, .swiper-pagination-bullet';
+
+        card.addEventListener('click', (e) => {
+          const interactiveElement = e.target.closest(interactiveSelectors);
+
+          if (!interactiveElement) {
+            window.open('/card', '_blank');
+          } else if (interactiveElement.classList.contains('product-card__pagination') ||
+                    interactiveElement.classList.contains('swiper-pagination-bullet')) {
+            e.stopPropagation();
+          }
+        });
+
+        // Принудительно применяем стили для checked состояния при загрузке
+        materialInputs.forEach(input => {
+          if (input.checked) {
+            updatePrices(input);
+          }
+        });
+      });
+
+      // Обработка изменения размера окна для всех слайдеров
+      window.addEventListener('resize', () => {
+        const newIsMobile = window.innerWidth <= 768;
+
+        swipers.forEach(swiper => {
+          if (newIsMobile && !swiper.autoplay?.running) {
+            swiper.params.autoplay = {
+              delay: 3000,
+              disableOnInteraction: false,
+            };
+            swiper.autoplay.start();
+          } else if (!newIsMobile && swiper.autoplay?.running) {
+            swiper.autoplay.stop();
+          }
+        });
+      });
+
+      // Глобальная обработка клавиши Escape для всех модальных окон
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.product-card__modal--open').forEach(modal => {
+            modal.classList.remove('product-card__modal--open');
+            document.body.style.overflow = '';
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
